@@ -18,6 +18,13 @@ public class AnalyticsApplication {
         Path parent = Path.of(dbPath).toAbsolutePath().getParent();
         if (parent != null) {
             Files.createDirectories(parent);
+            if (!Files.isWritable(parent)) {
+                // Самая частая причина падения на хостинге: том подключён от root,
+                // а сервис запущен от обычного пользователя
+                System.err.println("Нет прав на запись в " + parent + " (пользователь "
+                        + System.getProperty("user.name") + "). На Railway задайте переменную "
+                        + "RAILWAY_RUN_UID=0 и проверьте путь тома (/data, без пробелов).");
+            }
         }
         SpringApplication.run(AnalyticsApplication.class, args);
     }
