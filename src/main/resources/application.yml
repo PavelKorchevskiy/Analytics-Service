@@ -1,0 +1,41 @@
+server:
+  port: ${PORT:8080}
+  # Ответы об ошибках без стектрейсов и внутренних деталей
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: dino-museum-analytics
+  datasource:
+    url: jdbc:sqlite:${ANALYTICS_DB:./data/analytics.db}
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 4
+      # SQLite пишет одним писателем: пусть ждёт до 5 с, а не падает с SQLITE_BUSY
+      connection-init-sql: PRAGMA busy_timeout = 5000
+
+analytics:
+  # Разрешённые события. Всё остальное отбрасывается.
+  allowed-events:
+    - session_start
+    - session_end
+    - tutorial_done
+    - achievement
+  # Разрешённые достижения (props.id у события achievement)
+  allowed-achievements:
+    - bones_100
+    - locations_3
+  max-events-per-batch: 100
+  max-body-bytes: 65536
+  # Запросов на /api/events в минуту с одного IP
+  requests-per-minute: 30
+  # true — только за своим reverse proxy (Caddy/nginx), иначе IP легко подделать
+  trust-forwarded-for: ${TRUST_FORWARDED_FOR:false}
+  # Сдвиг для «дней» в отчётах: 180 = Москва (UTC+3)
+  utc-offset-minutes: ${ANALYTICS_UTC_OFFSET_MINUTES:180}
+  # События старше этого (по часам телефона) считаются с неверным временем
+  max-event-age-days: 180
+  stats-user: ${STATS_USER:admin}
+  stats-password: ${STATS_PASSWORD:}

@@ -1,0 +1,16 @@
+services:
+  analytics:
+    build: .
+    container_name: dino-analytics
+    restart: unless-stopped
+    ports:
+      # Слушаем на всех интерфейсах, чтобы телефон в той же Wi-Fi сети мог достучаться.
+      # Только для своего компьютера: "127.0.0.1:8080:8080"
+      - "8080:8080"
+    environment:
+      STATS_USER: ${STATS_USER:-admin}
+      STATS_PASSWORD: ${STATS_PASSWORD:?Задайте STATS_PASSWORD в файле .env}
+      ANALYTICS_UTC_OFFSET_MINUTES: ${ANALYTICS_UTC_OFFSET_MINUTES:-180}
+    volumes:
+      # База лежит рядом, в ./data/analytics.db, и переживает пересборку контейнера
+      - ./data:/data
